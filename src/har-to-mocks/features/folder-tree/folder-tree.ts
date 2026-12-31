@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 import archy from 'archy';
 
 import type { FileExistenceMap } from '../write-mocks/utils/check-file-existence.js';
@@ -16,7 +18,7 @@ export const folderTree = (pathList: string[], existenceMap?: FileExistenceMap) 
   const root: TreeNode = { label: '.', nodes: [] };
 
   pathList.forEach((filePath: string) => {
-    const parts = filePath.split('/').filter(Boolean);
+    const parts = filePath.split(path.sep).filter(Boolean);
     let currentLevel = root.nodes;
 
     parts.forEach((part: string, index: number) => {

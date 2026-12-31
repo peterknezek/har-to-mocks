@@ -71,7 +71,22 @@ describe('Write mocks - process data', () => {
     ]);
   });
 
-  it('should decode base64 responses for Chrome overrides only', () => {
+  it.each(['application/json', 'application/json; charset=utf-8', 'application/problem+json'])(
+    'should decode base64 encoded %s for mocks',
+    (mimeType) => {
+      const mockEntrys = [
+        {
+          request: { method: 'GET', url: 'https://sample.com/api/user' },
+          response: { content: { mimeType, encoding: 'base64', text: 'eyJuYW1lIjoiWm/DqyJ9' } },
+        },
+      ] as Entry[];
+
+      const [file] = entrysToPathsWithData(mockEntrys, './mocks');
+      expect(file.fileData.toString()).toBe('{"name":"Zoë"}');
+    },
+  );
+
+  it('should decode base64 binary responses for Chrome overrides only', () => {
     const mockEntrys = [
       {
         request: {

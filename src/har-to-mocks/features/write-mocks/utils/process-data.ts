@@ -24,11 +24,16 @@ export const entryToFilePath = (entry: Entry, targetPath: string, format = Outpu
   };
 };
 
+/** `application/json`, `application/problem+json`, `text/json; charset=utf-8`... */
+const isJson = (mimeType = ''): boolean => /^[^;]*[/+]json\s*(;|$)/i.test(mimeType);
+
 const responseBody = (entry: Entry, format: OutputFormat): string | Buffer => {
   // Handle missing text content (can happen with binary content, errors, or uncaptured responses)
-  const text = entry.response.content.text ?? '';
-  // Chrome serves override files byte for byte, so binary responses have to be decoded
-  if (format === OutputFormat.chromeOverrides && entry.response.content.encoding === 'base64') {
+  const { text = '', encoding, mimeType } = entry.response.content;
+
+  // Chrome serves override files byte for byte, so binary responses have to be decoded.
+  // Some tools also record JSON as base64, which would not be valid content of a .json mock.
+  if (encoding === 'base64' && (format === OutputFormat.chromeOverrides || isJson(mimeType))) {
     return Buffer.from(text, 'base64');
   }
   return text;

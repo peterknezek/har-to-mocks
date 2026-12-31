@@ -1,9 +1,9 @@
 import { Config, handle, flush } from '@oclif/core';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const root = fileURLToPath(new URL('..', import.meta.url));
+// Keep it a file:// URL, import() does not accept absolute Windows paths (C:\...)
+const libCommandUrl = new URL('../lib/index.js', import.meta.url);
 
 /**
  * Execute the single-command CLI
@@ -13,12 +13,9 @@ const __dirname = dirname(__filename);
 export async function executeCLI(options = {}) {
   const { requireBuild = false } = options;
 
-  // Check if lib directory exists
-  const libCommandPath = join(__dirname, '..', 'lib', 'index.js');
-
   if (requireBuild) {
     const { existsSync } = await import('node:fs');
-    if (!existsSync(libCommandPath)) {
+    if (!existsSync(libCommandUrl)) {
       console.error('Error: Please build the project first with "npm run build"');
       console.error('For development, run: npm run build && ./bin/dev [args]');
       process.exit(1);
@@ -31,12 +28,12 @@ export async function executeCLI(options = {}) {
 
   try {
     // Load the single command
-    const module = await import(libCommandPath);
+    const module = await import(libCommandUrl.href);
     const Command = module.default;
 
     // Load config and run the command directly
     const config = await Config.load({
-      root: join(__dirname, '..'),
+      root,
       devPlugins: false,
       userPlugins: false
     });

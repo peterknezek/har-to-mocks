@@ -21,8 +21,7 @@ export const folderTree = (pathList: string[], existenceMap?: FileExistenceMap) 
 
     parts.forEach((part: string, index: number) => {
       const existingNode = currentLevel.find((node) => typeof node !== 'string' && node.label === part) as
-        | TreeNode
-        | undefined;
+        TreeNode | undefined;
 
       if (existingNode) {
         currentLevel = existingNode.nodes;

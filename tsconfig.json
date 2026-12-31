@@ -1,15 +1,13 @@
 {
   "compilerOptions": {
-    "declaration": true,
-    "importHelpers": true,
+    "noEmit": true,
     "esModuleInterop": true,
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "outDir": "lib",
     "strict": true,
     "target": "ES2022",
-    "removeComments": true,
     "resolveJsonModule": true,
+    "verbatimModuleSyntax": true,
     "types": ["node", "vitest/globals"]
   },
   "include": [

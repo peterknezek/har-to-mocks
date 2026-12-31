@@ -30,8 +30,16 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Typecheck
+        run: npm run typecheck
+
       - name: Test
         run: npm run test:ci
 
       - name: Test build
         run: npm run build
+
+      - name: Test built CLI
+        run: |
+          node bin/run tests/mocks/sample.har "$RUNNER_TEMP/mocks"
+          find "$RUNNER_TEMP/mocks" -name GET.json | grep -q .

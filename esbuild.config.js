@@ -1,42 +1,27 @@
+import { readFileSync, rmSync } from 'node:fs';
+
 import * as esbuild from 'esbuild';
 
-// External packages that should NOT be bundled
-// @oclif/core needs to be external to work properly
-// update-notifier uses CommonJS and causes issues when bundled in ESM
-// @inquirer/* packages use CommonJS internals that don't bundle properly
-const external = [
-  '@oclif/core',
-  'update-notifier',
-  '@inquirer/prompts',
-  '@inquirer/core',
-  '@inquirer/ansi',
-  '@inquirer/figures',
-];
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8'));
 
-await esbuild.build({
+rmSync(new URL('./lib', import.meta.url), { recursive: true, force: true });
+
+// A failed build rejects, which stops the script with a non-zero exit code
+const { metafile } = await esbuild.build({
+  absWorkingDir: import.meta.dirname,
   entryPoints: ['src/index.ts'],
   bundle: true,
   platform: 'node',
   target: 'node22',
   format: 'esm',
   outfile: 'lib/index.js',
-  external,
-  banner: {
-    js: '// @oclif/core must be external for proper CLI functionality\n',
-  },
-  sourcemap: false,
-  minify: false,
+  // "dependencies" are installed with the package, so they are imported at runtime.
+  // Everything else (devDependencies such as archy) is bundled.
+  external: Object.keys(pkg.dependencies),
   keepNames: true,
   metafile: true,
   logLevel: 'info',
-}).then((result) => {
-  console.log('\n✓ Bundle created successfully');
+});
 
-  // Show bundle size
-  const size = Object.values(result.metafile.outputs)[0].bytes;
-  console.log(`  Bundle size: ${(size / 1024).toFixed(2)} KB`);
-
-  // Show what was bundled
-  const inputs = Object.keys(result.metafile.inputs).filter(f => !f.includes('node_modules'));
-  console.log(`  Source files: ${inputs.length}`);
-}).catch(() => process.exit(1));
+const sourceFiles = Object.keys(metafile.inputs).filter((file) => !file.includes('node_modules'));
+console.log(`✓ Bundled ${sourceFiles.length} source files`);

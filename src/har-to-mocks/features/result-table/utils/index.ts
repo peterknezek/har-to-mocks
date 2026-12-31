@@ -1,9 +1,9 @@
 export {
-  Columns,
-  ColumnsWithStatus,
+  type Columns,
+  type ColumnsWithStatus,
   extractToColumns,
   extractToColumnsWithFileStatus,
   extractToColumnsWithStatus,
-  FileStatus,
+  type FileStatus,
 } from './extract-to-columns.js';
-export { EntryWithWriteStatus, markDuplicates } from './mark-duplicates.js';
+export { type EntryWithWriteStatus, markDuplicates } from './mark-duplicates.js';

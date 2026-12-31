@@ -276,7 +276,8 @@ This project uses modern JavaScript tooling:
 
 ### Available Scripts
 
-- `npm run build` - Compile TypeScript to JavaScript
+- `npm run build` - Bundle TypeScript to `lib/index.js` (ESM) with esbuild
+- `npm run typecheck` - Check types with TypeScript
 - `npm run lint` - Run ESLint
 - `npm run lint:fix` - Fix ESLint issues automatically
 - `npm test` - Run tests in watch mode

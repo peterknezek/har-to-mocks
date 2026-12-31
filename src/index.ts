@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { Args, Command, Flags } from '@oclif/core';
-import updateNotifier, { Package } from 'update-notifier';
+import updateNotifier, { type Package } from 'update-notifier';
 
 import type { Har } from './har-to-mocks/index.js';
 import { HarToMocksProcess, Method, OutputFormat, parseSelection, ResourceType } from './har-to-mocks/index.js';
